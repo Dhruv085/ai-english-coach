@@ -57,6 +57,15 @@ logs/
 dump*.txt
 pdf_output.txt
 tmp_*.py
+tmp_*.txt
+ollama_*.txt
+ollama_*.json
+debug_db.py
+dump_db.py
+extract.py
+login_helper.py
+save_login.py
+test_*.py
 
 # Operating System Files
 .DS_Store
