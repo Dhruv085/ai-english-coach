@@ -42,9 +42,10 @@ The system features real-time Speech-to-Text (STT), conversational LLM back-chan
 1. **PC Version (Offline + Online):**
    * Runs locally on Windows (`web_app.py` + `main.py`).
    * Supports **4 AI Modes**: `hybrid` (Groq + Gemini), `gemini`, `groq`, and `offline` (local Ollama `llama3.2` + Whisper + Kokoro).
-2. **Mobile Version (Online PWA — Android/iOS):**
-   * Installable **PWA** (`manifest.json` + `sw.js`) with mobile-first responsive layout.
-   * Uses the phone's **Web Speech API** (mic & speakers) + `/api/chat_turn` (requires `https://` when deployed online).
+2. **Mobile Serverless Version (Zero Server — Android/iOS PWA & APK):**
+   * Runs **100% on your phone** via GitHub Pages (`/docs`) or the auto-built Android `.apk`.
+   * Stores sessions, 5-Block reports, curriculum goals, second-by-second logs, and your **custom Gemini/Groq API keys** privately on-device (`localStorage`), using the phone's built-in **Web Speech API** (mic & speakers) and calling Gemini/Groq directly (~0.2 MB total!).
+   * See [MOBILE_INSTALL_GUIDE.md](MOBILE_INSTALL_GUIDE.md) for 1-tap PWA install or `.apk` download instructions.
 
 ---
 

@@ -1,0 +1,9 @@
+{
+  "appId": "com.dhruv.aicoach",
+  "appName": "AI English Coach",
+  "webDir": "docs",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

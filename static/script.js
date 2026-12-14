@@ -8,18 +8,18 @@
 
 // â”€â”€â”€ Colour Tokens (mirrors CSS variables) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const C = {
-    bg:        '#040103',
-    surface:   '#0e0a11',
-    surfaceHi: '#1a1020',
-    border:    'rgba(133,57,165,0.2)',
-    purple:    '#8539A5',
-    purpleDeep:'#180120',
-    cyan:      '#04C080',
-    orange:    '#F17000',
-    yellow:    '#C0D03F',
+    bg:        '#596267',
+    surface:   '#283036',
+    surfaceHi: '#323B42',
+    border:    'rgba(255,255,255,0.14)',
+    purple:    '#EEFF00',
+    purpleDeep:'#283036',
+    cyan:      '#BEE07E',
+    orange:    '#FF6B4A',
+    yellow:    '#EEFF00',
     white:     '#FFFFFF',
-    muted:     '#7a7085',
-    dim:       '#3d3348',
+    muted:     '#8A9499',
+    dim:       'rgba(27,34,38,0.18)',
 };
 
 // â”€â”€â”€ DOM References â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -61,34 +61,45 @@ const endSessionBtn  = $('end-session-btn');
 
 // â”€â”€â”€ TAB ROUTING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function refreshAIModeBadge() {
-    try {
-        const res = await fetch('/api/ai_mode');
-        const data = await res.json();
-        const mode = (data.mode || 'hybrid').toLowerCase();
-        const isOffline = mode === 'offline';
-        const label = isOffline
-            ? '🔒 OFFLINE (Local Ollama)'
-            : `🟢 ONLINE (${mode.toUpperCase()})`;
-        ['ai-mode-badge', 'live-ai-mode-badge'].forEach(id => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            el.textContent = label;
-            el.style.color = isOffline ? 'var(--orange)' : 'var(--cyan)';
-            el.style.borderColor = isOffline ? 'rgba(241,112,0,0.35)' : 'rgba(4,192,128,0.3)';
-            el.style.background = isOffline ? 'rgba(241,112,0,0.12)' : 'rgba(4,192,128,0.12)';
-        });
-    } catch (e) {
-        console.warn('AI mode check failed:', e);
+    await MobileCoach.probeServer();
+    const cfg = MobileCoach.getConfig();
+    let label = '';
+    let isOffline = false;
+    if (MobileCoach.isServerless()) {
+        const hasKey = !!(cfg.geminiKey || cfg.groqKey);
+        label = hasKey
+            ? `📱 MOBILE SERVERLESS (${cfg.mode.toUpperCase()})`
+            : '⚠️ ADD API KEY (Tap API Keys)';
+        isOffline = !hasKey;
+    } else {
+        try {
+            const res = await fetch('/api/ai_mode');
+            const data = await res.json();
+            const mode = (data.mode || 'hybrid').toLowerCase();
+            isOffline = mode === 'offline';
+            label = isOffline ? '🔒 OFFLINE (PC Ollama)' : `🟢 ONLINE (${mode.toUpperCase()})`;
+        } catch (e) {
+            label = '📱 MOBILE SERVERLESS';
+        }
     }
+    ['ai-mode-badge', 'live-ai-mode-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = label;
+        el.style.color = isOffline ? 'var(--orange)' : 'var(--yellow)';
+        el.style.borderColor = isOffline ? 'rgba(255,107,74,0.4)' : 'rgba(238,255,0,0.4)';
+        el.style.background = isOffline ? 'rgba(255,107,74,0.14)' : 'rgba(238,255,0,0.12)';
+    });
 }
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+    navigator.serviceWorker.register('./static/sw.js').catch(() => {});
 }
 
-// Mobile / Browser Web Speech API helper (used on Android/iOS phones)
+// Mobile / Browser Web Speech API helper (used on Android/iOS phones & Serverless Mode)
 const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 let browserSessionId = null;
 let browserHistory = [];
+let browserUtterances = [];
 
 let activePhoneRec = null;
 function setMobileOrbState(state) {
@@ -96,7 +107,8 @@ function setMobileOrbState(state) {
     const ind = document.getElementById('ai-state-indicator');
     if (ind) {
         ind.textContent = state;
-        ind.style.color = state === 'LISTENING' ? 'var(--cyan)' : state === 'THINKING' ? 'var(--purple)' : state === 'SPEAKING' ? 'var(--yellow)' : 'var(--muted)';
+        ind.style.color = state === 'LISTENING' ? '#243311' : state === 'THINKING' ? '#1B2226' : state === 'SPEAKING' ? '#1B2226' : '#505B61';
+        ind.style.background = state === 'LISTENING' ? '#CDE39B' : state === 'SPEAKING' ? '#EEFF00' : '#D6DBDC';
     }
 }
 
@@ -111,7 +123,6 @@ function speakBrowserTTS(text, onDone) {
     utter.onend = finish;
     utter.onerror = finish;
     window.speechSynthesis.speak(utter);
-    // Fallback in case Android Chrome speechSynthesis.onend doesn't fire
     setTimeout(finish, Math.max(2500, text.length * 75));
 }
 
@@ -120,6 +131,52 @@ async function sendBrowserTurn(userText, onAfterSpeak) {
     appendBubble(userText, 'user');
     const diff = document.getElementById('difficulty-select')?.value || 'intermediate';
     const genre = document.getElementById('genre-select')?.value || 'Philosophy';
+
+    if (MobileCoach.isServerless()) {
+        try {
+            if (!browserSessionId) {
+                browserSessionId = 'mob_' + Date.now();
+                browserUtterances = [];
+                MobileCoach.logEvent(browserSessionId, 'SESSION', `Started Mobile Serverless (${genre}, ${diff})`);
+            }
+            const t0 = performance.now();
+            const fillers = MobileCoach.detectFillers(userText);
+            const turnNum = Math.floor(browserHistory.length / 2) + 1;
+            MobileCoach.logEvent(browserSessionId, 'SPEECH', `Turn ${turnNum} user (${userText.split(/\s+/).length} words, ${fillers.words.length} fillers)`);
+
+            const goals = MobileCoach.getGoals().filter(g => g.status === 'active').map(g => g.grammar_rule);
+            const goalNote = goals.length ? ` Subtly test user on: ${goals.slice(0, 3).join('; ')}.` : '';
+            const sysPrompt = `You are an elite communication coach for Impromptu Speaking (${genre}, ${diff}). Challenge the speaker using Socratic pressure and the PREP+ framework.${goalNote} Do not use markdown asterisks.`;
+            const messages = [{ role: 'system', content: sysPrompt }, ...browserHistory, { role: 'user', content: userText }];
+
+            const rawReply = await MobileCoach.callLLM(messages, 'chat', 0.8, 900);
+            const cleanReply = rawReply.replace(/\*\*/g, '').replace(/\*/g, '').trim();
+            const spokenReply = cleanReply.length > 280 ? cleanReply.slice(0, 280).replace(/\s+\S*$/, '') + '.' : cleanReply;
+
+            browserHistory.push({ role: 'user', content: userText }, { role: 'assistant', content: cleanReply });
+            browserUtterances.push(
+                { speaker: 'user', turn_number: turnNum, raw_text: userText, duration_sec: Math.max(3, userText.split(/\s+/).length * 0.45), cognitive_fillers: fillers.cognitive, structural_fillers: fillers.structural },
+                { speaker: 'ai', turn_number: turnNum, raw_text: cleanReply }
+            );
+            MobileCoach.saveSession({
+                session_id: browserSessionId,
+                scenario_name: 'impromptu_speaking',
+                difficulty: diff,
+                started_at: new Date().toISOString(),
+                total_turns: browserUtterances.length,
+                user_turns: browserUtterances.filter(u => u.speaker === 'user').length,
+                utterances: browserUtterances
+            });
+            MobileCoach.logEvent(browserSessionId, 'AI_REPLY', `Turn ${turnNum} replied in ${((performance.now() - t0) / 1000).toFixed(2)}s`);
+            appendBubble(cleanReply, 'ai');
+            speakBrowserTTS(spokenReply, onAfterSpeak);
+        } catch (err) {
+            appendSysMsg('Error: ' + err.message);
+            setMobileOrbState('IDLE');
+        }
+        return;
+    }
+
     const res = await fetch('/api/chat_turn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -136,7 +193,80 @@ async function sendBrowserTurn(userText, onAfterSpeak) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', refreshAIModeBadge);
+document.addEventListener('DOMContentLoaded', () => {
+    refreshAIModeBadge();
+
+    const apiBtn = document.getElementById('apikeys-btn');
+    const apiModal = document.getElementById('apikeys-modal');
+    const exportBtn = document.getElementById('export-data-btn');
+    const cfgSaveBtn = document.getElementById('cfg-save-btn');
+    const cfgTestBtn = document.getElementById('cfg-test-btn');
+    const sendTextBtn = document.getElementById('mobile-send-text-btn');
+    const textInput = document.getElementById('mobile-text-input');
+
+    if (apiBtn && apiModal) {
+        apiBtn.addEventListener('click', () => {
+            const cfg = MobileCoach.getConfig();
+            if ($('cfg-ai-mode')) $('cfg-ai-mode').value = cfg.mode;
+            if ($('cfg-gemini-key')) $('cfg-gemini-key').value = cfg.geminiKey || '';
+            if ($('cfg-groq-key')) $('cfg-groq-key').value = cfg.groqKey || '';
+            if ($('cfg-force-serverless')) $('cfg-force-serverless').checked = !!cfg.forceServerless;
+            if ($('cfg-status-msg')) $('cfg-status-msg').textContent = '';
+            apiModal.classList.remove('hidden');
+        });
+    }
+    if (exportBtn) {
+        exportBtn.addEventListener('click', () => MobileCoach.exportAllData());
+    }
+    if (cfgSaveBtn) {
+        cfgSaveBtn.addEventListener('click', async () => {
+            const saved = MobileCoach.saveConfig({
+                mode: $('cfg-ai-mode')?.value || 'hybrid',
+                geminiKey: $('cfg-gemini-key')?.value.trim() || '',
+                groqKey: $('cfg-groq-key')?.value.trim() || '',
+                forceServerless: !!$('cfg-force-serverless')?.checked
+            });
+            if (!MobileCoach.isServerless()) {
+                fetch('/api/ai_mode', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: saved.mode, gemini_key: saved.geminiKey, groq_key: saved.groqKey })
+                }).catch(() => {});
+            }
+            if ($('cfg-status-msg')) $('cfg-status-msg').textContent = '✅ Saved locally on your device!';
+            await refreshAIModeBadge();
+            loadDashboard();
+        });
+    }
+    if (cfgTestBtn) {
+        cfgTestBtn.addEventListener('click', async () => {
+            const msgEl = $('cfg-status-msg');
+            if (msgEl) msgEl.textContent = '⏳ Testing API keys...';
+            try {
+                MobileCoach.saveConfig({
+                    mode: $('cfg-ai-mode')?.value || 'hybrid',
+                    geminiKey: $('cfg-gemini-key')?.value.trim() || '',
+                    groqKey: $('cfg-groq-key')?.value.trim() || '',
+                    forceServerless: !!$('cfg-force-serverless')?.checked
+                });
+                const reply = await MobileCoach.callLLM([{ role: 'user', content: 'Reply with just: API_OK' }], 'chat', 0.1, 40);
+                if (msgEl) msgEl.textContent = '✅ Working! Response: ' + reply;
+            } catch (e) {
+                if (msgEl) msgEl.textContent = '❌ ' + e.message;
+            }
+        });
+    }
+    if (sendTextBtn && textInput) {
+        const submitText = () => {
+            const val = textInput.value.trim();
+            if (!val) return;
+            textInput.value = '';
+            sendBrowserTurn(val);
+        };
+        sendTextBtn.addEventListener('click', submitText);
+        textInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitText(); });
+    }
+});
 
 // Pause all processes & speech when app/tab goes to background
 document.addEventListener('visibilitychange', () => {
@@ -213,31 +343,22 @@ function drawArcGauge(canvasId, value = 0, maxValue = 100) {
         ctx.stroke();
     });
 
-    // Background arc
+    // Background arc (dark charcoal track like mockup)
     ctx.beginPath();
     ctx.arc(cx, cy, r, Math.PI, 0, false);
-    ctx.strokeStyle = C.surfaceHi;
-    ctx.lineWidth = 12;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#283036';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'butt';
     ctx.stroke();
 
-    // Filled arc (purple)
+    // Filled arc (electric neon yellow like mockup)
     if (pct > 0) {
-        const grad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
-        grad.addColorStop(0, C.purpleDeep);
-        grad.addColorStop(1, C.purple);
         ctx.beginPath();
         ctx.arc(cx, cy, r, Math.PI, fillA, false);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 12;
-        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#EEFF00';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'butt';
         ctx.stroke();
-
-        // Bright tip dot
-        ctx.beginPath();
-        ctx.arc(cx + r * Math.cos(fillA), cy + r * Math.sin(fillA), 7, 0, Math.PI * 2);
-        ctx.fillStyle = C.white;
-        ctx.fill();
     }
 }
 
@@ -369,8 +490,13 @@ function getConsistencyQuote() {
 // â”€â”€â”€ LOAD DASHBOARD DATA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function loadDashboard() {
     try {
-        const res  = await fetch('/api/sessions');
-        const data = await res.json();
+        let data;
+        if (MobileCoach.isServerless()) {
+            data = { status: 'success', sessions: MobileCoach.getSessions() };
+        } else {
+            const res = await fetch('/api/sessions');
+            data = await res.json();
+        }
 
         if (loadingState) loadingState.style.display = 'none';
 
@@ -837,7 +963,18 @@ function openModal(session) {
 
 window.triggerReanalyze = async function(sessionId, btn) {
     btn.disabled = true;
-    btn.textContent = '⏳ Queuing analysis (takes ~60s)...';
+    btn.textContent = '⏳ Running analysis...';
+    if (MobileCoach.isServerless()) {
+        try {
+            const updated = await MobileCoach.analyzeSessionLocal(sessionId);
+            loadDashboard();
+            window.openModal(updated);
+        } catch (e) {
+            btn.disabled = false;
+            btn.textContent = '❌ ' + e.message;
+        }
+        return;
+    }
     const res = await fetch('/api/reanalyze', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -859,13 +996,18 @@ window.startFactCheck = async function(sessionId, btn) {
     }
 
     try {
-        const res = await fetch('/api/factcheck/extract', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({session_id: sessionId})
-        });
-        const data = await res.json();
-        const claims = (data && data.claims) ? data.claims : [];
+        let claims = [];
+        if (MobileCoach.isServerless()) {
+            claims = await MobileCoach.extractClaimsLocal(sessionId);
+        } else {
+            const res = await fetch('/api/factcheck/extract', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({session_id: sessionId})
+            });
+            const data = await res.json();
+            claims = (data && data.claims) ? data.claims : [];
+        }
         
         if (setup) setup.style.display = 'none';
         const review = document.getElementById('fc-review');
@@ -982,6 +1124,19 @@ window.executeFactCheckVerify = function(sessionId) {
     const txt = document.getElementById('fc-status-txt');
     if (txt) txt.textContent = 'Connecting crawler...';
 
+    if (MobileCoach.isServerless()) {
+        if (txt) txt.textContent = 'Verifying claims on device...';
+        if (bar) bar.style.width = '50%';
+        MobileCoach.verifyClaimsLocal(sessionId, claims).then(data => {
+            if (bar) bar.style.width = '100%';
+            if (window.renderFactCheckResults) window.renderFactCheckResults(data);
+            loadDashboard();
+        }).catch(err => {
+            if (txt) txt.textContent = 'Error: ' + err.message;
+        });
+        return;
+    }
+
     connectSSE();
 
     fetch('/api/factcheck/verify', {
@@ -1028,38 +1183,7 @@ window.switchModalTab = function(tab) {
 };
 
 
-window.triggerReanalyze = async function(sessionId, btn) {
-    btn.disabled = true;
-    btn.textContent = 'â³ Queuing analysis (takes ~60s)...';
-    const res = await fetch('/api/reanalyze', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({session_id: sessionId})
-    });
-    const data = await res.json();
-    btn.textContent = 'âœ… Running! Close & reopen session card in ~60s.';
-    btn.style.color = 'var(--cyan)';
-    btn.style.borderColor = 'var(--cyan)';
-};
-
-window.startFactCheck = function(sessionId) {
-    window.__currentFactCheckSessionId = sessionId; // TEMP DEV â€” for reset button
-    document.getElementById('fc-setup').style.display = 'none';
-
-    document.getElementById('fc-progress').style.display = 'block';
-    
-    // Clear old logs if any
-    const logBox = document.getElementById('fc-log-box');
-    if (logBox) logBox.innerHTML = '';
-    
-    connectSSE();
-
-    fetch('/api/start_factcheck', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session_id: sessionId })
-    }).catch(err => console.error(err));
-};
+// Removed legacy duplicate triggerReanalyze & startFactCheck
 
 // â”€â”€â”€ MENTOR INTERFACE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function parseMarkdown(text) {
@@ -1091,6 +1215,13 @@ window.appendMentorNode = function(text, role) {
 window.startMentor = async function(sessionId) {
     document.getElementById('mentor-setup').style.display = 'none';
     
+    if (MobileCoach.isServerless()) {
+        await MobileCoach.mentorInitLocal(sessionId);
+        document.getElementById('mentor-controls').style.display = 'flex';
+        requestMentorStream(sessionId, '__INIT__');
+        return;
+    }
+
     // Init backend
     await fetch('/api/mentor_init', {
         method: 'POST',
@@ -1114,6 +1245,26 @@ window.sendMentorMsg = function(sessionId) {
 };
 
 window.requestMentorStream = function(sessionId, msg) {
+    if (MobileCoach.isServerless()) {
+        const node = appendMentorNode('⏳ Thinking...', 'ai');
+        MobileCoach.mentorChatLocal(sessionId, msg).then(reply => {
+            node.dataset.raw = reply;
+            const match = node.dataset.raw.match(/<CHANGE_SCORE:\s*(\d+)>/);
+            if (match) {
+                const newScore = match[1];
+                node.dataset.raw = node.dataset.raw.replace(/<CHANGE_SCORE:\s*\d+>/, '').trim();
+                MobileCoach.updateScore(sessionId, parseInt(newScore));
+                node.innerHTML = parseMarkdown(node.dataset.raw) + `<br><br><span style="color:var(--cyan); font-weight:bold;">[ SCORE OFFICIALLY UPGRADED TO ${newScore} ]</span>`;
+                loadDashboard();
+            } else {
+                node.innerHTML = parseMarkdown(reply);
+            }
+        }).catch(err => {
+            node.innerHTML = 'Error: ' + err.message;
+        });
+        return;
+    }
+
     if (mentorSource) mentorSource.close();
     
     mentorSource = new EventSource(`/api/mentor_stream?session_id=${sessionId}&msg=${encodeURIComponent(msg)}`);
@@ -1364,6 +1515,7 @@ if (orbCtx) renderOrb();
 let eventSource = null;
 
 function connectSSE() {
+    if (MobileCoach.isServerless()) return;
     if (eventSource) return;
     eventSource = new EventSource('/api/stream');
 
@@ -1539,14 +1691,20 @@ startBtn.addEventListener('click', () => {
     arenaActive.style.display = 'grid'; // override hidden
     
     const overlay = document.getElementById('live-setup-overlay');
-    if (IS_MOBILE_DEVICE) {
+    if (IS_MOBILE_DEVICE || MobileCoach.isServerless()) {
         if (overlay) overlay.style.display = 'none';
-        appendSysMsg('Mobile Voice Mode active (using phone mic & speakers).');
-        const opening = "Hello! Let's begin.";
+        browserSessionId = 'mob_' + Date.now();
+        browserHistory = [];
+        browserUtterances = [];
+        MobileCoach.logEvent(browserSessionId, 'SESSION', `Started (${genre}, ${difficulty})`);
+        appendSysMsg('Mobile Serverless Voice Mode active (stored on device).');
+        const opening = `Welcome! Let's debate ${genre}${topic_keywords ? ' (' + topic_keywords + ')' : ''}. State your core Point, Reason, Example, and Point+.`;
         appendBubble(opening, 'ai');
+        browserHistory.push({ role: 'assistant', content: opening });
+        browserUtterances.push({ speaker: 'ai', turn_number: 0, raw_text: opening });
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         const startPhoneMic = () => {
-            if (!SpeechRec) { appendSysMsg('SpeechRecognition not supported in this browser.'); return; }
+            if (!SpeechRec) { appendSysMsg('SpeechRecognition unavailable — type your answer below!'); setMobileOrbState('IDLE'); return; }
             setMobileOrbState('LISTENING');
             const rec = new SpeechRec();
             activePhoneRec = rec;
@@ -1559,7 +1717,7 @@ startBtn.addEventListener('click', () => {
             };
             rec.onerror = (e) => {
                 activePhoneRec = null;
-                appendSysMsg('Mic note: ' + e.error);
+                appendSysMsg('Mic note: ' + e.error + ' (you can also type below)');
                 setMobileOrbState('IDLE');
             };
             try { rec.start(); } catch (e) { appendSysMsg('Mic start err: ' + e.message); }
@@ -1587,7 +1745,20 @@ startBtn.addEventListener('click', () => {
     .then(r => r.json())
     .then(() => {
         appendSysMsg('All engines active. Speak now!');
-        connectSSE();
+        if (MobileCoach.isServerless()) {
+        if (txt) txt.textContent = 'Verifying claims on device...';
+        if (bar) bar.style.width = '50%';
+        MobileCoach.verifyClaimsLocal(sessionId, claims).then(data => {
+            if (bar) bar.style.width = '100%';
+            if (window.renderFactCheckResults) window.renderFactCheckResults(data);
+            loadDashboard();
+        }).catch(err => {
+            if (txt) txt.textContent = 'Error: ' + err.message;
+        });
+        return;
+    }
+
+    connectSSE();
     })
     .catch(err => {
         console.error(err);
@@ -1618,7 +1789,28 @@ if (manualSendBtn) {
 }
 
 if (endSessionBtn) {
-    endSessionBtn.addEventListener('click', () => {
+    endSessionBtn.addEventListener('click', async () => {
+        if (IS_MOBILE_DEVICE || MobileCoach.isServerless()) {
+            if (activePhoneRec) { try { activePhoneRec.stop(); } catch (e) {} activePhoneRec = null; }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            setMobileOrbState('IDLE');
+            endSessionBtn.innerText = "Analyzing...";
+            endSessionBtn.style.opacity = "0.5";
+            if (browserSessionId && MobileCoach.isServerless()) {
+                try {
+                    await MobileCoach.analyzeSessionLocal(browserSessionId);
+                } catch (e) {
+                    console.warn('Local analysis skipped:', e.message);
+                }
+            }
+            if ($('arena-active')) $('arena-active').classList.add('hidden');
+            if ($('arena-setup')) $('arena-setup').classList.remove('hidden');
+            endSessionBtn.innerText = "End Session";
+            endSessionBtn.style.opacity = "1";
+            loadDashboard();
+            showTab('dashboard');
+            return;
+        }
         fetch('/api/end_session', { method: 'POST' }).catch(err => console.error(err));
         
         // Reset local UI immediately
@@ -1742,8 +1934,13 @@ if ($('genre-select')) {
 // â”€â”€â”€ CURRICULUM GOALS MECHANICS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 async function fetchCurriculumGoals() {
     try {
-        const res = await fetch('/api/goals');
-        const data = await res.json();
+        let data;
+        if (MobileCoach.isServerless()) {
+            data = { status: 'success', goals: MobileCoach.getGoals() };
+        } else {
+            const res = await fetch('/api/goals');
+            data = await res.json();
+        }
         const listDiv = $('curriculum-goals-list');
         if (!listDiv) return;
 
@@ -1772,6 +1969,11 @@ async function fetchCurriculumGoals() {
 }
 
 async function toggleGoal(goalId) {
+    if (MobileCoach.isServerless()) {
+        MobileCoach.toggleGoal(goalId);
+        fetchCurriculumGoals();
+        return;
+    }
     await fetch('/api/goals/toggle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1781,6 +1983,11 @@ async function toggleGoal(goalId) {
 }
 
 async function deleteGoal(goalId) {
+    if (MobileCoach.isServerless()) {
+        MobileCoach.deleteGoal(goalId);
+        fetchCurriculumGoals();
+        return;
+    }
     await fetch('/api/goals/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1789,9 +1996,14 @@ async function deleteGoal(goalId) {
     fetchCurriculumGoals();
 }
 
-// â”€â”€â”€ SESSION DELETION MECHANICS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── SESSION DELETION MECHANICS ─────────────────────────────────────────────
 window.deleteSession = async function(sessionId) {
     if(!confirm('Are you sure you want to delete this session?')) return;
+    if (MobileCoach.isServerless()) {
+        MobileCoach.deleteSession(sessionId);
+        loadDashboard();
+        return;
+    }
     try {
         const res = await fetch('/api/sessions/delete', {
             method: 'POST',
@@ -1821,6 +2033,12 @@ window.bulkDeleteSessions = async function(action) {
     // Hide the menu
     const menu = document.getElementById('session-settings-menu');
     if (menu) menu.style.display = 'none';
+    
+    if (MobileCoach.isServerless()) {
+        MobileCoach.bulkDeleteSessions(action);
+        loadDashboard();
+        return;
+    }
     
     try {
         const res = await fetch('/api/sessions/bulk_delete', {

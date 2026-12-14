@@ -6,9 +6,9 @@
     <title>AI English Coach â€” Fluency Dashboard</title>
     <meta name="description" content="Your personal AI English Coach. Track fluency scores, CEFR levels, and practice live with real-time voice feedback.">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#8539A5">
+    <link rel="stylesheet" href="./static/style.css">
+    <link rel="manifest" href="./static/manifest.json">
+    <meta name="theme-color" content="#596267">
 </head>
 <body>
 
@@ -20,26 +20,27 @@
         <div class="topbar-logo">
             <div class="logo-icon">
                 <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="16" cy="16" r="14" stroke="#8539A5" stroke-width="2"/>
-                    <path d="M10 22 L16 10 L22 22" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="12" y1="18" x2="20" y2="18" stroke="#04C080" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="16" cy="16" r="13" stroke="#1B2226" stroke-width="2.2"/>
+                    <path d="M10 21 L16 10 L22 21" stroke="#1B2226" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="17" x2="20" y2="17" stroke="#1B2226" stroke-width="2" stroke-linecap="round"/>
                 </svg>
             </div>
             <span class="logo-text">AI Coach</span>
         </div>
 
-        <!-- Center pill nav â€” exactly like the inspiration -->
         <nav class="tab-nav" role="navigation">
             <button id="tab-dashboard" class="tab-pill active" aria-selected="true">Dashboard</button>
             <button id="tab-live" class="tab-pill" aria-selected="false">Live Session</button>
         </nav>
 
         <div class="topbar-actions">
-            <button id="guide-btn" class="cta-btn guide-btn-custom">&#128214; User Guide</button>
+            <button id="apikeys-btn" class="pill-light-btn" title="API Keys & Mode">&#9881;&#65039; <span class="btn-label-hide">API Keys</span></button>
+            <button id="export-data-btn" class="pill-light-btn" title="Export Logs & Sessions">&#11015;&#65039; <span class="btn-label-hide">Export</span></button>
+            <button id="guide-btn" class="pill-light-btn">&#128214; <span class="btn-label-hide">Guide</span></button>
             <button id="new-session-btn" class="cta-btn">+ New Session</button>
             <div class="user-chip">
                 <div class="user-avatar">U</div>
-                <span class="user-label">Fluency Score</span>
+                <span class="user-label">Fluency</span>
                 <svg class="chevron" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
             </div>
         </div>
@@ -261,6 +262,10 @@
                     </div>
                     <div id="transcript-box" class="transcript-box">
                         <div class="sys-msg">Microphone initialized. Awaiting AI...</div>
+                    </div>
+                    <div class="mobile-input-bar">
+                        <input id="mobile-text-input" type="text" placeholder="Type your response or tap mic to speak..." />
+                        <button id="mobile-send-text-btn" class="cta-btn" style="padding:0.45rem 1rem; font-size:0.82rem;">Send</button>
                     </div>
                 </div>
 
@@ -551,7 +556,45 @@
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <!-- ═══ API KEYS & SERVERLESS SETTINGS MODAL ═══ -->
+    <div id="apikeys-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="document.getElementById('apikeys-modal').classList.add('hidden')"></div>
+        <div class="modal-panel" style="max-width: 520px;">
+            <button class="modal-close" onclick="document.getElementById('apikeys-modal').classList.add('hidden')">&times;</button>
+            <h2 class="modal-title">&#9881;&#65039; AI Mode &amp; Custom API Keys</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Keys are saved <b>100% locally on your device</b>. In Mobile Serverless Mode, no backend server is required!
+            </p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <label style="font-size:0.82rem; font-weight:700;">AI Mode
+                    <select id="cfg-ai-mode" class="dark-select" style="width:100%; margin-top:6px;">
+                        <option value="hybrid">Hybrid (Groq Fast Chat + Gemini Analysis)</option>
+                        <option value="gemini">Gemini Only (Google AI Studio)</option>
+                        <option value="groq">Groq Only (Fast Open Models)</option>
+                        <option value="offline">Offline (PC Local Ollama Server Only)</option>
+                    </select>
+                </label>
+                <label style="font-size:0.82rem; font-weight:700;">Custom Google Gemini API Key (Free at aistudio.google.com)
+                    <input id="cfg-gemini-key" type="password" class="dark-select" style="width:100%; margin-top:6px;" placeholder="AIza... or AQ..." />
+                </label>
+                <label style="font-size:0.82rem; font-weight:700;">Custom Groq API Key (Free at console.groq.com)
+                    <input id="cfg-groq-key" type="password" class="dark-select" style="width:100%; margin-top:6px;" placeholder="gsk_..." />
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer;">
+                    <input id="cfg-force-serverless" type="checkbox" />
+                    Force 100% On-Device Mobile Mode (No Server, store everything on phone)
+                </label>
+                <div id="cfg-status-msg" style="font-size:0.8rem; color:var(--yellow); min-height:18px;"></div>
+                <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap;">
+                    <button id="cfg-save-btn" class="cta-btn">Save Keys &amp; Mode</button>
+                    <button id="cfg-test-btn" class="pill-light-btn">Test Keys Live</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./static/mobile_engine.js"></script>
+    <script src="./static/script.js"></script>
 </body>
 </html>
 

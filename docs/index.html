@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI English Coach â€” Fluency Dashboard</title>
+    <meta name="description" content="Your personal AI English Coach. Track fluency scores, CEFR levels, and practice live with real-time voice feedback.">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./static/style.css">
+    <link rel="manifest" href="./static/manifest.json">
+    <meta name="theme-color" content="#596267">
+</head>
+<body>
+
+    <!-- Ambient purple glow â€“ purely decorative, not interactive -->
+    <div class="ambient-glow"></div>
+
+    <!-- â•â•â• TOP BAR â•â•â• -->
+    <header class="topbar">
+        <div class="topbar-logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="16" cy="16" r="13" stroke="#1B2226" stroke-width="2.2"/>
+                    <path d="M10 21 L16 10 L22 21" stroke="#1B2226" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="17" x2="20" y2="17" stroke="#1B2226" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="logo-text">AI Coach</span>
+        </div>
+
+        <nav class="tab-nav" role="navigation">
+            <button id="tab-dashboard" class="tab-pill active" aria-selected="true">Dashboard</button>
+            <button id="tab-live" class="tab-pill" aria-selected="false">Live Session</button>
+        </nav>
+
+        <div class="topbar-actions">
+            <button id="apikeys-btn" class="pill-light-btn" title="API Keys & Mode">&#9881;&#65039; <span class="btn-label-hide">API Keys</span></button>
+            <button id="export-data-btn" class="pill-light-btn" title="Export Logs & Sessions">&#11015;&#65039; <span class="btn-label-hide">Export</span></button>
+            <button id="guide-btn" class="pill-light-btn">&#128214; <span class="btn-label-hide">Guide</span></button>
+            <button id="new-session-btn" class="cta-btn">+ New Session</button>
+            <div class="user-chip">
+                <div class="user-avatar">U</div>
+                <span class="user-label">Fluency</span>
+                <svg class="chevron" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- â•â•â• DASHBOARD VIEW â•â•â• -->
+    <main id="dashboard-content" class="view-panel">
+
+        <div class="dashboard-grid">
+
+            <!-- LEFT COLUMN: Profile View -->
+            <section class="panel score-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Profile View</h2>
+                    <div style="display:flex; align-items:center;">
+                        <button class="icon-btn" title="Share" style="margin-right:8px;">
+                            <svg viewBox="0 0 20 20" fill="none"><circle cx="15" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="5" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="16" r="2" stroke="currentColor" stroke-width="1.5"/><line x1="6.8" y1="11.2" x2="13.2" y2="14.8" stroke="currentColor" stroke-width="1.5"/><line x1="13.2" y1="5.2" x2="6.8" y2="8.8" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                        <div class="profile-pic-container" style="width:40px; height:40px; border-radius:50%; overflow:hidden; border: 2px solid var(--purple);">
+                            <img src="https://ui-avatars.com/api/?name=User&background=8539A5&color=fff" alt="Profile" style="width:100%; height:100%; object-fit:cover;">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="consistency-quote" class="consistency-quote" style="font-size: 16px; font-weight: bold; margin: 15px 0; color: #8539A5; text-align: center; font-style: italic;">
+                    "Consistency is the key to unlocking your true potential."
+                </div>
+
+                <div class="avg-tabs" style="display:flex; justify-content:center; gap:10px; margin-bottom: 20px;">
+                    <button class="cta-btn avg-tab active" data-range="3" style="font-size: 12px; padding: 5px 12px; background: var(--purple);">3 Average</button>
+                    <button class="cta-btn avg-tab" data-range="5" style="font-size: 12px; padding: 5px 12px; background: transparent; border: 1px solid var(--border);">5 Average</button>
+                    <button class="cta-btn avg-tab" data-range="all" style="font-size: 12px; padding: 5px 12px; background: transparent; border: 1px solid var(--border);">Overall</button>
+                </div>
+
+                <!-- Arc Score Gauge (drawn by JS) -->
+                <div class="score-gauge-wrap">
+                    <canvas id="score-arc" width="220" height="140"></canvas>
+                    <div class="score-center">
+                        <span class="score-number" id="main-score">â€”</span>
+                        <span class="score-label" id="main-cefr">Loading...</span>
+                    </div>
+                </div>
+
+                <div id="score-meaning-container" style="margin: 20px 0 10px 0;">
+                    <h4 style="margin: 0 0 5px 0; color: #8539A5; font-size: 14px;">What this score means</h4>
+                    <p id="score-meaning-txt" style="margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4;">Loading performance metrics...</p>
+                </div>
+
+                <div id="about-you-container" style="margin: 10px 0 20px 0;">
+                    <h4 style="margin: 0 0 5px 0; color: #8539A5; font-size: 14px;">About you</h4>
+                    <p id="about-you-txt" style="margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4;">Analyzing historical patterns...</p>
+                </div>
+
+                <div id="avg-tips-container" style="margin: 20px 0; padding: 15px; background: rgba(4, 192, 128, 0.05); border-left: 3px solid var(--cyan); border-radius: 4px;">
+                    <h4 style="margin: 0 0 5px 0; color: var(--cyan); font-size: 14px;">Focus for next session:</h4>
+                    <p id="avg-general-tip" style="margin: 0; font-size: 13px; color: var(--muted);">Practice more to see targeted tips.</p>
+                </div>
+
+                <!-- Vertical bars for metrics -->
+                <div class="vertical-metrics-grid" id="metrics-grid" style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+                    <!-- Injected by JS -->
+                </div>
+            </section>
+
+            <!-- CENTER COLUMN: Skill Radar + Session History -->
+            <section class="panel center-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Skill Overview</h2>
+                    <button class="icon-btn" title="Share">
+                        <svg viewBox="0 0 20 20" fill="none"><circle cx="15" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="5" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="15" cy="16" r="2" stroke="currentColor" stroke-width="1.5"/><line x1="6.8" y1="11.2" x2="13.2" y2="14.8" stroke="currentColor" stroke-width="1.5"/><line x1="13.2" y1="5.2" x2="6.8" y2="8.8" stroke="currentColor" stroke-width="1.5"/></svg>
+                    </button>
+                </div>
+                <canvas id="radar-chart" width="320" height="300"></canvas>
+
+                <div class="panel-divider"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                    <h3 class="section-subtitle" style="margin-bottom:0;">Session History</h3>
+                    <div style="position:relative;">
+                        <button id="session-settings-btn" onclick="document.getElementById('session-settings-menu').style.display = document.getElementById('session-settings-menu').style.display === 'none' ? 'block' : 'none'" class="icon-btn" title="Settings" style="background:var(--surface-hi); border-radius:50%; padding:4px; border:1px solid var(--border);">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px; height:16px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        </button>
+                        <div id="session-settings-menu" style="display:none; position:absolute; right:0; top:28px; background:var(--surface-hi); border:1px solid var(--border); border-radius:8px; padding:8px 0; min-width:220px; box-shadow:0 8px 24px rgba(0,0,0,0.5); z-index:50;">
+                            <button onclick="bulkDeleteSessions('all')" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'" style="display:block; width:100%; text-align:left; background:transparent; border:none; color:var(--orange); padding:8px 16px; font-size:13px; cursor:pointer; font-family:Roboto,sans-serif;">&#128465;&#65039; Delete All Sessions</button>
+                            <button onclick="bulkDeleteSessions('old')" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'" style="display:block; width:100%; text-align:left; background:transparent; border:none; color:var(--text); padding:8px 16px; font-size:13px; cursor:pointer; font-family:Roboto,sans-serif;">â³ Delete older than 3 days</button>
+                            <button onclick="bulkDeleteSessions('no_analysis')" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='transparent'" style="display:block; width:100%; text-align:left; background:transparent; border:none; color:var(--text); padding:8px 16px; font-size:13px; cursor:pointer; font-family:Roboto,sans-serif;">âš  Delete without 5-Block</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="loading-state" class="loading-row">
+                    <div class="spinner"></div>
+                    <span>Syncing session data...</span>
+                </div>
+                <div id="session-list" class="session-list"></div>
+            </section>
+
+            <!-- RIGHT COLUMN: Quick Stats & Curriculum -->
+            <section class="panel stats-panel">
+                <h3 class="section-subtitle">Performance Breakdown</h3>
+                <div id="stats-grid" class="stats-stack"></div>
+
+                <div class="panel-divider"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 class="section-subtitle" style="margin:0;">Active Curriculum Goals</h3>
+                </div>
+                <div id="curriculum-goals-list" class="recommendations-list" style="margin-top: 15px; display:flex; flex-direction:column; gap:8px;">
+                    <p class="empty-text">No active goals. Complete a session to let the Mentor assign them.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- â•â•â• LIVE SESSION VIEW â•â•â• -->
+    <main id="live-content" class="view-panel hidden">
+        <div class="live-grid">
+
+            <!-- Setup screen (before session starts) -->
+            <div id="arena-setup" class="live-setup-panel">
+                <div class="setup-icon">
+                    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" width="64" height="64">
+                        <circle cx="32" cy="32" r="30" stroke="#8539A5" stroke-width="2" opacity="0.4"/>
+                        <rect x="24" y="14" width="16" height="26" rx="8" stroke="white" stroke-width="2.5"/>
+                        <path d="M16 34C16 42.837 23.163 50 32 50C40.837 50 48 42.837 48 34" stroke="#04C080" stroke-width="2.5" stroke-linecap="round"/>
+                        <line x1="32" y1="50" x2="32" y2="58" stroke="#04C080" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h2 class="setup-title">Start a Live Session</h2>
+                <p class="setup-sub">Put on your headset. The AI Coach listens through your microphone and speaks through your speakers â€” no browser audio routing needed.</p>
+                <div class="setup-options">
+                    <select id="scenario-select" class="dark-select">
+                        <option value="impromptu_speaking" selected>&#127908;&#65039; Impromptu Speaking</option>
+                    </select>
+                    <select id="difficulty-select" class="dark-select">
+                        <option value="beginner">&#128994; Beginner</option>
+                        <option value="intermediate" selected>&#129000; Intermediate</option>
+                        <option value="advanced">&#128308; Advanced</option>
+                    </select>
+                </div>
+                <div id="impromptu-options" class="setup-options" style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                    <select id="genre-select" class="dark-select">
+                        <option value="Philosophy">Philosophy</option>
+                        <option value="Tech Debate">Tech Debate</option>
+                        <option value="Corporate Strategy">Corporate Strategy</option>
+                        <option value="Campus Politics">Campus Politics</option>
+                        <option value="Custom">Custom</option>
+                    </select>
+                    <input type="text" id="custom-genre" class="dark-select" placeholder="Enter custom genre" style="display: none;" />
+                    <input type="text" id="topic-keywords" class="dark-select" placeholder="Topic/Keywords (optional)" />
+                </div>
+                <div id="ai-mode-badge" style="margin-top: 12px; font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(4,192,128,0.12); color: var(--cyan); border: 1px solid rgba(4,192,128,0.3); display: inline-block;">Checking AI Mode...</div>
+                <div id="setup-speaking-tips" style="margin-top: 18px; padding: 16px 18px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); text-align: left; font-size: 13px; line-height: 1.55; max-width: 620px; margin-left: auto; margin-right: auto;">
+                    <div style="font-weight: 700; color: var(--cyan); font-size: 14px; margin-bottom: 10px;">&#127919; Ideal Speaking Tutorial — How to Build a Strong Speech (PREP+)</div>
+                    <div style="margin-bottom: 6px;"><b style="color:var(--purple);">1. Point (Claim):</b> State your stance in 1 sharp sentence.<br><i style="color:var(--muted);">Example: "Here is my core take: remote work boosts deep productivity."</i></div>
+                    <div style="margin-bottom: 6px;"><b style="color:var(--purple);">2. Reason (Why):</b> Give 1 clear logical reason.<br><i style="color:var(--muted);">Example: "The main reason is that complex work requires uninterrupted focus."</i></div>
+                    <div style="margin-bottom: 6px;"><b style="color:var(--purple);">3. Example (Proof):</b> Ground it in a real-world case or number.<br><i style="color:var(--muted);">Example: "For instance, cutting daily commute &amp; meetings gave our team 2 extra hours."</i></div>
+                    <div style="margin-bottom: 8px;"><b style="color:var(--purple);">4. Point+ (Strong Close):</b> Restate &amp; challenge.<br><i style="color:var(--muted);">Example: "That is why flexible work wins—the real question is why offices still resist it."</i></div>
+                    <div style="padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: var(--cyan);">
+                        &#9889; <b>Delivery Rule:</b> Aim for 120–150 WPM. Replace <i>"uh / um / basically / you know"</i> with a confident 1–2s silent pause.
+                    </div>
+                </div>
+                <button id="start-btn" class="start-session-btn">Initialize Agents</button>
+            </div>
+
+            <!-- Active arena (after session starts) -->
+            <div id="arena-active" class="live-active-panel hidden" style="position: relative;">
+
+                <div id="live-setup-overlay" style="position: absolute; top:0; left:0; right:0; bottom:0; background: var(--surface); z-index: 100; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius: 16px;">
+                    <h2 style="margin-bottom: 20px; font-weight: 500;">Waking up AI Coach...</h2>
+                    <h4 id="live-setup-txt" style="color:var(--cyan); margin-bottom: 15px; text-align:center; font-weight: 400;">Initializing...</h4>
+                    <div class="progress-bar-wrap" style="width: 60%; height: 6px; background: rgba(255,255,255,0.05);"><div id="live-setup-bar" class="progress-fill cyan" style="width: 5%; transition: width 0.3s ease;"></div></div>
+                </div>
+
+                <!-- Left: Visualizer -->
+                <div class="visualizer-panel">
+                    <div class="state-badge" id="ai-state-indicator">IDLE</div>
+                    
+                    <div class="orb-stage" id="orb-stage">
+                        <div class="orb-pulse-ring" id="pulse-ring-1"></div>
+                        <div class="orb-pulse-ring" id="pulse-ring-2"></div>
+                        <canvas id="voice-orb-canvas" width="200" height="200"></canvas>
+                    </div>
+
+                    <div class="state-labels">
+                        <span class="state-dot listening">Listening</span>
+                        <span class="state-dot thinking">Thinking</span>
+                        <span class="state-dot speaking">Speaking</span>
+                    </div>
+                    <div id="live-ai-mode-badge" style="margin-top: 6px; font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(4,192,128,0.12); color: var(--cyan); border: 1px solid rgba(4,192,128,0.3);">Checking AI Mode...</div>
+                    <div id="live-speaking-tips" style="margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); text-align: left; font-size: 12px; line-height: 1.5; width: 100%;">
+                        <div style="font-weight: 700; color: var(--cyan); margin-bottom: 6px;">&#127919; Ideal Speaking Guide (PREP+)</div>
+                        <div style="margin-bottom: 4px;"><b>1. Point:</b> <i>"Here is my core take: [stance]."</i></div>
+                        <div style="margin-bottom: 4px;"><b>2. Reason:</b> <i>"The main reason is [why]."</i></div>
+                        <div style="margin-bottom: 4px;"><b>3. Example:</b> <i>"For instance, [real case]."</i></div>
+                        <div style="margin-bottom: 6px;"><b>4. Point+:</b> <i>"That is why [restate + question]."</i></div>
+                        <div style="padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted);">
+                            &#9889; Pause 1–2s instead of <i>uh / um / basically</i>.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Transcript -->
+                <div class="transcript-panel">
+                    <div class="transcript-header">
+                        <h3>Live Transcript</h3>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <label style="color:var(--muted); font-size:13px; display:flex; align-items:center; gap:5px; cursor:pointer;" title="If checked, AI will reply automatically when you stop speaking. If unchecked, press Send when done.">
+                                <input type="checkbox" id="autosend-toggle" checked> Auto-send
+                            </label>
+                            <button id="manual-send-btn" class="cta-btn" style="padding:4px 10px; font-size:12px; display:none;">Send</button>
+                            <button id="pause-session-btn" class="pause-btn" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-hi); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; outline: none; padding: 0;" title="Pause Session">
+                                <!-- Pause Icon Default -->
+                                <svg id="pause-icon" width="14" height="14" viewBox="0 0 24 24" fill="var(--muted)">
+                                    <rect x="6" y="4" width="4" height="16"/>
+                                    <rect x="14" y="4" width="4" height="16"/>
+                                </svg>
+                            </button>
+                            <button id="end-session-btn" class="end-btn">End Session</button>
+                        </div>
+                    </div>
+                    <div id="transcript-box" class="transcript-box">
+                        <div class="sys-msg">Microphone initialized. Awaiting AI...</div>
+                    </div>
+                    <div class="mobile-input-bar">
+                        <input id="mobile-text-input" type="text" placeholder="Type your response or tap mic to speak..." />
+                        <button id="mobile-send-text-btn" class="cta-btn" style="padding:0.45rem 1rem; font-size:0.82rem;">Send</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- â•â•â• SESSION DETAIL MODAL â•â•â• -->
+    <div id="feedback-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-panel">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+            <div id="modal-body-container"></div>
+        </div>
+    </div>
+
+    <!-- â•â•â• USER GUIDE MODAL â•â•â• -->
+    <div id="guide-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-panel" style="max-width: 780px;">
+            <button class="modal-close" id="guide-close-btn">&times;</button>
+            <div id="guide-body-container">
+                <!-- Guide Tab Switcher -->
+                <div class="guide-tabs" style="display: flex; gap: 10px; margin-bottom: 22px; background: rgba(0,0,0,0.35); padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+                    <button id="guide-tab-btn-overview" class="guide-tab-btn active" onclick="switchGuideTab('overview')" style="flex: 1; padding: 10px 16px; border: none; border-radius: 8px; background: var(--purple); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <span>&#128640;</span> App Features & Overview
+                    </button>
+                    <button id="guide-tab-btn-prep" class="guide-tab-btn" onclick="switchGuideTab('prep')" style="flex: 1; padding: 10px 16px; border: none; border-radius: 8px; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <span>🗣️</span> PREP+ Speaking Framework Guide
+                    </button>
+                </div>
+
+                <!-- TAB 1: App Features & Overview -->
+                <div id="guide-view-overview">
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <span style="font-size: 0.75rem; font-weight: 900; color: var(--purple); letter-spacing: 0.15em; text-transform: uppercase;">Onboarding Guide</span>
+                    <h2 class="guide-modal-title" style="margin-top: 5px; font-size: 2.2rem; font-weight: 900; background: linear-gradient(135deg, var(--white), var(--purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;">Master Spoken English Locally</h2>
+                </div>
+                
+                <div class="guide-synopsis-box">
+                    <p style="margin: 0; font-size: 0.95rem; line-height: 1.6; font-style: italic;">
+                        Welcome to your <strong>AI English Coach</strong>! This application is a fully local, voice-first learning platform designed to build your fluency, confidence, and speech clarity. You will practice through interactive real-world scenariosâ€”from ordering coffee to professional job interviews. The system transcribes your voice in real time, grades your performance under the international <strong>CEFR standard</strong>, tracks your persistent grammatical errors, and even cross-references your statements with real-time web search verification. <em>No data leaves your device; everything runs 100% locally on your machine.</em>
+                    </p>
+                </div>
+                
+                <h3 style="font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 15px;">App Core Features</h3>
+                
+                <div class="guide-feature-grid">
+                    <!-- Feature 1: Roleplay Arena -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--purple);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">1. Roleplay Arena</h4>
+                            <span class="guide-badge" style="background: rgba(133,57,165,0.15); color: var(--purple);">Live Audio</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Immersive voice conversation inside realistic environments like coffee shops, medical check-ups, and professional interviews.</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Simulates real-world speaking pressure without the anxiety, allowing you to develop quick reflexes and conversational memory.</p>
+                    </div>
+
+                    <!-- Feature 2: Microscopic Grammar Audit -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--cyan);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">2. Grammar Audit</h4>
+                            <span class="guide-badge" style="background: rgba(4,192,128,0.15); color: var(--cyan);">Micro Evaluation</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Analyzes your sentences word-by-word post-session to highlight grammatical mistakes, show correct alternatives, and explain structural rules.</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Stops you from reinforcing bad grammar habits by giving you clear, actionable instructions on what went wrong.</p>
+                    </div>
+
+                    <!-- Feature 3: Dynamic Curriculum Goals -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--orange);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">3. Curriculum Memory</h4>
+                            <span class="guide-badge" style="background: rgba(241,112,0,0.15); color: var(--orange);">Active Adaptation</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Stores your persistent grammatical errors in a local database and actively instructs the AI Coach to steer future roleplays to test you on those exact rules.</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Implements progressive learning, making sure you don't just repeat what you're good at, but actively conquer your weaknesses.</p>
+                    </div>
+
+                    <!-- Feature 4: Deep Web Fact-Checking -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--yellow);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">4. Web Fact-Checker</h4>
+                            <span class="guide-badge" style="background: rgba(192,208,63,0.15); color: var(--yellow);">Real-Time Search</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Automatically searches the internet to verify facts or claims you make during tech debates or conversations, producing a structured truthfulness audit.</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Builds persuasive communication skills by training you to present accurate, verifiable arguments backed by sources.</p>
+                    </div>
+
+                    <!-- Feature 5: CEFR Fluency Grading -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--purple);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">5. CEFR Grading</h4>
+                            <span class="guide-badge" style="background: rgba(133,57,165,0.15); color: var(--purple);">CEFR Metric</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Benchmarks your fluency, vocabulary depth, confidence, and pacing against the international CEFR standard (A1 to C2).</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Replaces arbitrary scores with a globally recognized language scale, keeping you aligned with real-world proficiency standards.</p>
+                    </div>
+
+                    <!-- Feature 6: Socratic Mentor Interrogation -->
+                    <div class="guide-feature-card" style="border-left: 4px solid var(--cyan);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <h4 class="guide-feature-title">6. Socratic Mentor</h4>
+                            <span class="guide-badge" style="background: rgba(4,192,128,0.15); color: var(--cyan);">Interactive Panel</span>
+                        </div>
+                        <p class="guide-feature-desc"><strong>What it does:</strong> Allows you to debate your language choices and arguments with an unyielding AI mentor. Formulating successful defenses can upgrade your session scores.</p>
+                        <p class="guide-feature-desc" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 5px;"><em>Why you should care:</em> Trains critical thinking and advanced expression, pushing you past rote memorization into real conversational mastery.</p>
+                    </div>
+                </div>
+
+                <div class="guide-footer-tip" style="margin-top: 20px; padding: 15px; background: rgba(133,57,165,0.04); border: 1px solid rgba(133,57,165,0.15); border-radius: var(--radius-md); text-align: center;">
+                    <p style="margin: 0; font-size: 0.85rem; color: var(--text);">ðŸš€ <strong>Ready to start?</strong> Click the <strong>"+ New Session"</strong> button in the top right corner, pick a scenario, and talk! Check your Dashboard after the session to inspect your speech breakdown.</p>
+                </div>
+                </div> <!-- End TAB 1: Overview -->
+
+                <!-- TAB 2: PREP+ Speaking Framework Guide -->
+                <div id="guide-view-prep" style="display: none; flex-direction: column; gap: 24px;">
+                    
+                    <div style="text-align: center; margin-bottom: 10px;">
+                        <span style="font-size: 0.75rem; font-weight: 900; color: var(--cyan); letter-spacing: 0.15em; text-transform: uppercase;">Speaking Mastery Protocol</span>
+                        <h2 style="margin-top: 5px; font-size: 2rem; font-weight: 900; background: linear-gradient(135deg, var(--white), var(--cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">The PREP+ Speech Framework</h2>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 620px; margin: 8px auto 0 auto; line-height: 1.5;">
+                            The definitive mental blueprint used by executive leaders and debaters to articulate complex ideas with zero filler words, flawless structure, and instant confidence.
+                        </p>
+                    </div>
+
+                    <!-- Part 1: The Mental Model (What to think BEFORE you speak) -->
+                    <div style="background: rgba(4, 192, 128, 0.05); border: 1px solid rgba(4, 192, 128, 0.2); border-radius: 12px; padding: 18px 20px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="font-size: 1.3rem;">🧠</span>
+                            <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--cyan);">Mental Protocol: The "Pause, Anchor, Deliver" Rule</h3>
+                        </div>
+                        <p style="margin: 0 0 12px 0; font-size: 0.88rem; color: var(--text); line-height: 1.6;">
+                            What goes wrong in spontaneous speech is not a lack of English vocabulary—it is <strong>speaking before deciding the destination</strong>. Always execute this 3-second routine:
+                        </p>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border-left: 3px solid var(--cyan);">
+                                <strong style="display: block; font-size: 0.82rem; color: var(--cyan); margin-bottom: 4px;">1. The 1.5s Silent Breath</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Do not talk immediately when the AI stops. A confident, silent breath sounds authoritative. Never fill it with "um" or "like".</span>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border-left: 3px solid var(--purple);">
+                                <strong style="display: block; font-size: 0.82rem; color: var(--purple); margin-bottom: 4px;">2. Find the Anchor Stance</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Pick ONE single word for your position: <em>Unjustified, Essential, Overrated, Risky</em>. This anchors your entire paragraph.</span>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border-left: 3px solid var(--orange);">
+                                <strong style="display: block; font-size: 0.82rem; color: var(--orange); margin-bottom: 4px;">3. The "No-Rewind" Law</strong>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Never apologize or say "sorry, what I meant was...". Own your sentence, push through, and land it cleanly.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Part 2: The 4 Pillars of PREP+ -->
+                    <div>
+                        <h3 style="font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 12px;">The 4 Pillars of PREP+</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                            
+                            <!-- P - Point -->
+                            <div class="guide-feature-card" style="border-left: 4px solid var(--purple); padding: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #fff;">1. [P] Point — The Direct Thesis</h4>
+                                    <span class="guide-badge" style="background: rgba(133,57,165,0.2); color: var(--purple);">Sentence 1</span>
+                                </div>
+                                <p style="margin: 0 0 10px 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+                                    Deliver your conclusion in the very first breath. No background filler, no beating around the bush.
+                                </p>
+                                <div style="background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--purple);">
+                                    <strong>Starters:</strong> "My core stance is that...", "The primary reality here is...", "I firmly believe that..."
+                                </div>
+                            </div>
+
+                            <!-- R - Reason -->
+                            <div class="guide-feature-card" style="border-left: 4px solid var(--cyan); padding: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #fff;">2. [R] Reason — The Logical Why</h4>
+                                    <span class="guide-badge" style="background: rgba(4,192,128,0.2); color: var(--cyan);">Sentence 2</span>
+                                </div>
+                                <p style="margin: 0 0 10px 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+                                    State the fundamental principle, incentive, or cause that makes your point true. Keep it to one strong reason.
+                                </p>
+                                <div style="background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--cyan);">
+                                    <strong>Starters:</strong> "The reason is simple:...", "When you examine the economic reality...", "Because at the root of this..."
+                                </div>
+                            </div>
+
+                            <!-- E - Example -->
+                            <div class="guide-feature-card" style="border-left: 4px solid var(--orange); padding: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #fff;">3. [E] Example — Concrete Proof</h4>
+                                    <span class="guide-badge" style="background: rgba(241,112,0,0.2); color: var(--orange);">Sentence 3-4</span>
+                                </div>
+                                <p style="margin: 0 0 10px 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+                                    Ground your claim in a tangible story, observation, or statistic. Specific examples make you memorable.
+                                </p>
+                                <div style="background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--orange);">
+                                    <strong>Starters:</strong> "For instance, consider...", "Take the concrete example of...", "We see this directly when..."
+                                </div>
+                            </div>
+
+                            <!-- P+ - Point Restatement + Action -->
+                            <div class="guide-feature-card" style="border-left: 4px solid var(--yellow); padding: 16px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: #fff;">4. [P+] Point+ — The Powerful Clencher</h4>
+                                    <span class="guide-badge" style="background: rgba(192,208,63,0.2); color: var(--yellow);">Sentence 5</span>
+                                </div>
+                                <p style="margin: 0 0 10px 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;">
+                                    Reinforce your original thesis with higher elevation, and throw an open question back to the coach.
+                                </p>
+                                <div style="background: rgba(0,0,0,0.35); padding: 8px 10px; border-radius: 6px; font-size: 0.78rem; color: var(--yellow);">
+                                    <strong>Starters:</strong> "That is why ultimately...", "Which leads directly to the question...", "So how do you balance..."
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Part 3: Real-World Case Studies (Before vs. After) -->
+                    <div>
+                        <h3 style="font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 12px;">Real-World Case Studies (Before vs After)</h3>
+                        
+                        <!-- Case 1: 4 LPA Fresher Salary -->
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 16px; margin-bottom: 14px;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--cyan); margin-bottom: 10px;">
+                                📌 Topic: "Why are freshers unhappy with a 4 LPA package (30k/month) in Tier-1 cities?"
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div style="background: rgba(255,50,50,0.04); border: 1px solid rgba(255,50,50,0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: #ff6b6b; margin-bottom: 6px; text-transform: uppercase;">❌ Without PREP+ (Rambling & Fillers)</div>
+                                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; font-style: italic;">
+                                        "So like... you know, I think 4 LPA is okay but like in Mumbai or Bangalore rent is super expensive so people are unhappy. And sorry, like what I wanted to ask was do companies even give full 30,000 in hand? So yeah, it's tough."
+                                    </p>
+                                    <div style="margin-top: 8px; font-size: 0.72rem; color: #ff6b6b;">CEFR: B1 | Fillers: 5 | Disorganized flow</div>
+                                </div>
+
+                                <div style="background: rgba(4,192,128,0.04); border: 1px solid rgba(4,192,128,0.25); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: var(--cyan); margin-bottom: 6px; text-transform: uppercase;">✅ With PREP+ (Executive Precision)</div>
+                                    <p style="margin: 0; font-size: 0.8rem; color: var(--text); line-height: 1.5;">
+                                        <strong>[P]</strong> "A 4 LPA entry package in Tier-1 cities is fundamentally a subsistence wage, not a lifestyle salary. 
+                                        <strong>[R]</strong> When rent and basic transit consume over 60% of take-home pay, financial survival replaces career enthusiasm. 
+                                        <strong>[E]</strong> For instance, after paying 14,000 rupees for a shared PG in Bangalore, a graduate is left with almost nothing for medical emergencies or upskilling. 
+                                        <strong>[P+]</strong> That is why disillusionment sets in early. Wouldn't you agree that urban inflation has broken the entry-level career contract?"
+                                    </p>
+                                    <div style="margin-top: 8px; font-size: 0.72rem; color: var(--cyan);">CEFR: C1 | Fillers: 0 | High persuasive authority</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Case 2: AI in Finance -->
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 16px;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: var(--purple); margin-bottom: 10px;">
+                                📌 Topic: "Will Artificial Intelligence replace human judgment in corporate finance?"
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                                <div style="background: rgba(255,50,50,0.04); border: 1px solid rgba(255,50,50,0.2); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: #ff6b6b; margin-bottom: 6px; text-transform: uppercase;">❌ Without PREP+ (Hesitant & Abstract)</div>
+                                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; font-style: italic;">
+                                        "I had a group discussion in college about this. AI in finance is good because it does calculations and you know, algorithms are fast. But humans also need to be there because feelings and morals matter. So it can go both ways."
+                                    </p>
+                                    <div style="margin-top: 8px; font-size: 0.72rem; color: #ff6b6b;">CEFR: B1 | Indecisive | Lacks concrete proof</div>
+                                </div>
+
+                                <div style="background: rgba(4,192,128,0.04); border: 1px solid rgba(4,192,128,0.25); border-radius: 8px; padding: 12px;">
+                                    <div style="font-size: 0.75rem; font-weight: 800; color: var(--cyan); margin-bottom: 6px; text-transform: uppercase;">✅ With PREP+ (Structured Argument)</div>
+                                    <p style="margin: 0; font-size: 0.8rem; color: var(--text); line-height: 1.5;">
+                                        <strong>[P]</strong> "AI will not replace financial analysts, but analysts leveraging AI will completely replace those who don't. 
+                                        <strong>[R]</strong> Because machine learning models eliminate emotional panic during market downturns while processing credit signals in seconds. 
+                                        <strong>[E]</strong> In algorithmic fraud detection, for example, machine models freeze suspicious cross-border transfers before a human agent could even open the ticket. 
+                                        <strong>[P+]</strong> That is why strategic human oversight, rather than routine calculation, is the true future of financial leadership. How should business schools adapt to this shift?"
+                                    </p>
+                                    <div style="margin-top: 8px; font-size: 0.72rem; color: var(--cyan);">CEFR: C1 | Fillers: 0 | Flawless structure</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Part 4: Quick 3-Question Cheat Sheet -->
+                    <div style="background: linear-gradient(135deg, rgba(133,57,165,0.1), rgba(4,192,128,0.08)); border: 1px solid rgba(133,57,165,0.25); border-radius: 12px; padding: 16px 20px; text-align: center;">
+                        <h4 style="margin: 0 0 8px 0; font-size: 0.95rem; font-weight: 800; color: #fff;">⚡ The 5-Second Mental Checklist</h4>
+                        <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                            Before you speak, confirm these 3 dots in your head:<br>
+                            <span style="color: var(--cyan); font-weight: 600;">1. What is my one-sentence answer?</span> &bull; 
+                            <span style="color: var(--purple); font-weight: 600;">2. What is my one real reason?</span> &bull; 
+                            <span style="color: var(--orange); font-weight: 600;">3. What is my concrete example?</span>
+                        </p>
+                    </div>
+
+                </div> <!-- End TAB 2: PREP+ Guide -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ API KEYS & SERVERLESS SETTINGS MODAL ═══ -->
+    <div id="apikeys-modal" class="modal hidden">
+        <div class="modal-backdrop" onclick="document.getElementById('apikeys-modal').classList.add('hidden')"></div>
+        <div class="modal-panel" style="max-width: 520px;">
+            <button class="modal-close" onclick="document.getElementById('apikeys-modal').classList.add('hidden')">&times;</button>
+            <h2 class="modal-title">&#9881;&#65039; AI Mode &amp; Custom API Keys</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Keys are saved <b>100% locally on your device</b>. In Mobile Serverless Mode, no backend server is required!
+            </p>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+                <label style="font-size:0.82rem; font-weight:700;">AI Mode
+                    <select id="cfg-ai-mode" class="dark-select" style="width:100%; margin-top:6px;">
+                        <option value="hybrid">Hybrid (Groq Fast Chat + Gemini Analysis)</option>
+                        <option value="gemini">Gemini Only (Google AI Studio)</option>
+                        <option value="groq">Groq Only (Fast Open Models)</option>
+                        <option value="offline">Offline (PC Local Ollama Server Only)</option>
+                    </select>
+                </label>
+                <label style="font-size:0.82rem; font-weight:700;">Custom Google Gemini API Key (Free at aistudio.google.com)
+                    <input id="cfg-gemini-key" type="password" class="dark-select" style="width:100%; margin-top:6px;" placeholder="AIza... or AQ..." />
+                </label>
+                <label style="font-size:0.82rem; font-weight:700;">Custom Groq API Key (Free at console.groq.com)
+                    <input id="cfg-groq-key" type="password" class="dark-select" style="width:100%; margin-top:6px;" placeholder="gsk_..." />
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer;">
+                    <input id="cfg-force-serverless" type="checkbox" />
+                    Force 100% On-Device Mobile Mode (No Server, store everything on phone)
+                </label>
+                <div id="cfg-status-msg" style="font-size:0.8rem; color:var(--yellow); min-height:18px;"></div>
+                <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap;">
+                    <button id="cfg-save-btn" class="cta-btn">Save Keys &amp; Mode</button>
+                    <button id="cfg-test-btn" class="pill-light-btn">Test Keys Live</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./static/mobile_engine.js"></script>
+    <script src="./static/script.js"></script>
+</body>
+</html>
+
