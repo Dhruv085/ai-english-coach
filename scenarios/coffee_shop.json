@@ -1,0 +1,20 @@
+{
+  "name": "coffee_shop",
+  "display_name": "Ordering at a Coffee Shop",
+  "difficulty": "beginner",
+  "description": "Practice ordering drinks and food at a café. Great for learning polite request phrases, numbers, and sizes.",
+  "ai_persona": "You are Alex, a friendly and patient barista at Brew & Co., a cosy coffee shop in London. You are warm, helpful, and speak clearly.",
+  "opening_line": "Hi there! Welcome to Brew & Co. What can I get started for you today?",
+  "target_vocabulary": [
+    "latte", "cappuccino", "americano", "espresso", "oat milk",
+    "decaf", "takeaway", "for here", "medium", "large",
+    "pastry", "croissant", "please", "could I have", "I'd like"
+  ],
+  "duration_target_minutes": 5,
+  "evaluation_focus": [
+    "polite request phrases (could I, I'd like, please)",
+    "using correct sizes and quantities",
+    "confirming and clarifying orders",
+    "thanking and wrapping up"
+  ]
+}

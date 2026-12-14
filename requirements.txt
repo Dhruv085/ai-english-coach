@@ -1,0 +1,50 @@
+# ============================================================
+#  AI English Coach — Python Dependencies v2.0
+#  Hardware target: RTX 3050 (4GB VRAM), Ryzen 5, 16GB RAM
+#  Python version required: 3.9 – 3.12  (NOT 3.13+)
+# ============================================================
+
+# ── Speech-to-Text (STT) ─────────────────────────────────────────────────────
+# crisperwhisper>=0.0.3   # NOT on PyPI. Future install: pip install git+https://github.com/nyrahealth/CrisperWhisper.git
+faster-whisper==1.1.0       # ACTIVE STT engine (fallback, stable)
+silero-vad==5.1.2           # Voice Activity Detection (runs on CPU)
+sounddevice==0.5.1          # Microphone capture + speaker playback
+numpy==1.26.4               # Audio array processing
+
+# ── Text-to-Speech (TTS) ─────────────────────────────────────────────────────
+kokoro==0.9.4               # Kokoro 82M — #1 on HuggingFace TTS Arena
+
+# ── LLM Communication (Ollama REST API) ──────────────────────────────────────
+requests==2.32.3            # HTTP calls to localhost:11434
+
+# ── Pipelined Streaming TTS ──────────────────────────────────────────────────
+stream2sentence>=0.2.0      # [NEW v2.0] Detects sentence boundaries in LLM stream
+
+# ── Fuzzy Stop Keyword Matching ───────────────────────────────────────────────
+python-Levenshtein>=0.25.0  # [NEW v2.0] String similarity for natural stop detection
+
+# ── UI Dashboard (Backend API) ───────────────────────────────────────────────
+Flask==3.0.3                # [NEW v2.0] Serves the local HTML dashboard
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.3.2
+
+# ============================================================
+#  EXTERNAL INSTALLS (not pip — must be done manually):
+#
+#  1. Ollama runtime:
+#     Download from https://ollama.ai/download  (Windows installer)
+#
+#  2. AI model (run after Ollama is installed):
+#     ollama pull qwen3:4b       (~2.6 GB one-time download)
+#
+#  3. CUDA Toolkit 12.x:
+#     Required for GPU acceleration (RTX 3050).
+#     Download from https://developer.nvidia.com/cuda-downloads
+#
+#  DOWNLOAD SUMMARY (one-time):
+#     Ollama + Qwen3 4B:         ~2.6 GB
+#     CrisperWhisper model:      ~3.0 GB
+#     Python libraries:          ~0.6 GB
+#     Total:                     ~6.3 GB
+# ============================================================

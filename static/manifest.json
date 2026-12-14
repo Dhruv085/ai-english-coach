@@ -1,0 +1,10 @@
+{
+  "name": "AI English Coach",
+  "short_name": "AI Coach",
+  "description": "Voice-first AI English Impromptu Speaking Coach",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040103",
+  "theme_color": "#8539A5",
+  "orientation": "portrait-primary"
+}

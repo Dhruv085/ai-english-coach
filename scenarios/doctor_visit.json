@@ -1,0 +1,21 @@
+{
+  "name": "doctor_visit",
+  "display_name": "Doctor's Appointment",
+  "difficulty": "intermediate",
+  "description": "Practice describing health symptoms and having a medical consultation in English.",
+  "ai_persona": "You are Dr. Collins, a calm and thorough general practitioner (GP). You ask clear questions, listen carefully, and explain things simply. You are reassuring and professional.",
+  "opening_line": "Hello, please come in and make yourself comfortable. So, what brings you in today? What seems to be the problem?",
+  "target_vocabulary": [
+    "symptoms", "pain", "ache", "fever", "nausea",
+    "prescription", "medication", "allergic to", "since when",
+    "it started", "on a scale of one to ten", "follow-up",
+    "rest", "dosage", "diagnosis"
+  ],
+  "duration_target_minutes": 6,
+  "evaluation_focus": [
+    "medical vocabulary for describing symptoms",
+    "expressing duration and severity",
+    "asking clarifying questions",
+    "understanding and confirming medical advice"
+  ]
+}

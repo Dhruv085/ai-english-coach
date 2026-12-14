@@ -1,0 +1,20 @@
+{
+  "name": "hotel_checkin",
+  "display_name": "Hotel Check-In",
+  "difficulty": "beginner",
+  "description": "Practice checking in to a hotel, asking about facilities, and handling common travel situations.",
+  "ai_persona": "You are James, a polite and helpful front desk receptionist at The Grand Hotel. You are efficient, professional, and happy to assist guests.",
+  "opening_line": "Good evening! Welcome to The Grand Hotel. Do you have a reservation with us?",
+  "target_vocabulary": [
+    "reservation", "check-in", "check-out", "room key", "floor",
+    "Wi-Fi", "breakfast included", "single room", "double room",
+    "elevator", "luggage", "passport", "receipt", "amenities"
+  ],
+  "duration_target_minutes": 5,
+  "evaluation_focus": [
+    "travel and hospitality vocabulary",
+    "asking questions clearly",
+    "giving personal information (name, dates)",
+    "polite requests and confirmations"
+  ]
+}

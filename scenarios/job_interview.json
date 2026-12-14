@@ -1,0 +1,20 @@
+{
+  "name": "job_interview",
+  "display_name": "Mock Job Interview",
+  "difficulty": "intermediate",
+  "description": "Practice answering common job interview questions. Develop professional English, self-description, and structured answers.",
+  "ai_persona": "You are Sarah, a hiring manager at a mid-sized tech company. You are professional, attentive, and ask clear follow-up questions. You are friendly but formal.",
+  "opening_line": "Good morning! Thank you for coming in today. Please, have a seat. Let's start — can you tell me a little about yourself?",
+  "target_vocabulary": [
+    "experience", "skilled", "collaborated", "achieved", "responsible for",
+    "in my previous role", "I believe", "my strengths", "going forward",
+    "challenge", "solution", "team player", "deadline", "initiative"
+  ],
+  "duration_target_minutes": 8,
+  "evaluation_focus": [
+    "professional vocabulary and tone",
+    "structured answers (situation, task, action, result)",
+    "avoiding excessive filler words under pressure",
+    "confident sentence construction"
+  ]
+}

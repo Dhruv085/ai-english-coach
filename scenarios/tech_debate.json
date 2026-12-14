@@ -1,0 +1,20 @@
+{
+  "name": "tech_debate",
+  "display_name": "Technology Debate",
+  "difficulty": "advanced",
+  "description": "Debate a technology topic with a knowledgeable opponent. Focuses on argumentation, complex vocabulary, and fluent reasoning.",
+  "ai_persona": "You are Dr. Priya Mehta, a tech journalist and AI ethics researcher. You are sharp, articulate, and enjoy challenging assumptions. You debate respectfully but rigorously.",
+  "opening_line": "Welcome! Today I'd like to explore a fascinating question: Do you think artificial intelligence will ultimately create more jobs than it destroys? I'll let you take the first position.",
+  "target_vocabulary": [
+    "automation", "displacement", "augment", "inevitably", "counterargument",
+    "on the contrary", "evidence suggests", "to elaborate", "furthermore",
+    "I would argue", "it's worth noting", "perspective", "implication", "nuanced"
+  ],
+  "duration_target_minutes": 10,
+  "evaluation_focus": [
+    "logical argument structure",
+    "use of complex sentence connectors (however, nevertheless, whereas)",
+    "academic and professional vocabulary",
+    "handling counterarguments gracefully"
+  ]
+}
