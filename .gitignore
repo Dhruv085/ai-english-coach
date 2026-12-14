@@ -67,6 +67,18 @@ login_helper.py
 save_login.py
 test_*.py
 
+# Personal & Internal Docs (Local-Only)
+AGENT_RULES.md
+.agents/
+CHANGELOG.md
+SYSTEM_MAP.md
+PROJECT_CASE_BIBLE.md
+PROJECT_FILES_AND_ROADMAP.md
+LAUNCH_RESEARCH_PLAN.md
+implementation_plan.md
+implementation_plan_v2.md
+main_task.md
+
 # Operating System Files
 .DS_Store
 Thumbs.db
